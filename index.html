@@ -52,7 +52,16 @@ nav a.l.on{color:var(--te);background:var(--soft)}
 .pg{animation:pin .55s cubic-bezier(.2,.7,.2,1)}
 @keyframes pin{from{opacity:0;transform:translateY(16px)}}
 .hero{position:relative;padding:80px 0 150px;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 82% 18%,rgba(25,181,216,.22),transparent 45%),radial-gradient(circle at 8% 90%,rgba(123,224,195,.28),transparent 45%),linear-gradient(180deg,var(--soft),var(--bg))}
-#cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.bubs{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--H:900px}
+.bb{position:absolute;bottom:-70px;left:var(--x);width:var(--s);height:var(--s);animation:rise var(--d) linear var(--l) infinite}
+.bb b{display:block;width:100%;height:100%;animation:swy calc(var(--d)/4) ease-in-out infinite alternate}
+.bb u{display:block;position:relative;width:100%;height:100%;border-radius:50%;border:1.5px solid rgba(25,181,216,.55);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9) 0 10%,rgba(190,238,248,.22) 40%,rgba(25,181,216,.3) 100%)}
+.bb u::after{content:"";position:absolute;left:18%;top:14%;width:28%;height:16%;border-radius:50%;background:rgba(255,255,255,.9);transform:rotate(-35deg)}
+.bb u.pop{animation:bp .32s ease-out forwards}
+@keyframes rise{to{transform:translate3d(0,calc(-1*(var(--H) + 140px)),0)}}
+@keyframes swy{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes bp{0%{transform:scale(1);opacity:1}40%{transform:scale(1.35);opacity:.9;box-shadow:0 0 0 6px rgba(25,181,216,.25)}100%{transform:scale(1.9);opacity:0}}
+.hero.off .bb,.hero.off .bb b{animation-play-state:paused}
 .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
 .hero p{font-size:19.5px;color:var(--mut);max-width:30em;margin:24px 0 34px}
 #rw{animation:sw .6s cubic-bezier(.2,.7,.2,1)}
@@ -170,7 +179,7 @@ nav.open{display:flex}nav a.l{padding:14px}
 @media (max-width:520px){.cta .btn{width:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 .brand .lg{height:52px;width:auto;display:block}
-header .lw{display:none}
+header .brand .lw{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) header .lb{display:none}:root:not([data-theme="light"]) header .lw{display:block}}
 :root[data-theme="dark"] header .lb{display:none}:root[data-theme="dark"] header .lw{display:block}
 footer .brand .lg{height:56px}
@@ -197,7 +206,7 @@ footer .brand .lg{height:56px}
 <main>
 <div id="p-home" class="pg">
  <div class="hero">
-  <canvas id="cv" aria-hidden="true"></canvas>
+  <div class="bubs" id="bubs" aria-hidden="true"></div>
   <div class="wrap">
    <div>
     <span class="tag">Grande Prairie, Alberta</span>
@@ -313,7 +322,7 @@ footer .brand .lg{height:56px}
   <div><h3>Pages</h3><a href="#home">Home</a><a href="#services">Services</a><a href="#work">Our Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
   <div><h3>Contact</h3><a href="tel:+17808973077">780-897-3077</a><a href="https://wa.me/17808973077" rel="noopener">WhatsApp</a><a href="#contact">Request a quote</a></div>
  </div>
- <div class="c">&copy; 2026 JAMI Cleaning Inc.</div>
+ <div class="c">&copy; 2026 JAMI Cleaning Inc. <span style="opacity:.45">&middot; v5</span></div>
 </div></footer>
 
 <a class="wa" href="https://wa.me/17808973077" rel="noopener" aria-label="Chat on WhatsApp"><svg width="32" height="32" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 .9c.3.1.5.2.6.3.1.2.1.8-.1 1.4z"/></svg></a>
@@ -362,30 +371,20 @@ var W=["home.","business.","vehicle.","RV or aircraft.","oil field site.","yard.
 var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 if(!still)setInterval(function(){if(document.hidden)return;scs[wi].classList.remove("on");wi=(wi+1)%W.length;scs[wi].classList.add("on");rw.textContent=W[wi];cap.textContent=CAP[wi];rw.style.animation="none";void rw.offsetWidth;rw.style.animation=""},3000);
 
-/* soap bubbles you can pop */
-var cv=$("cv"),cx=cv.getContext("2d"),W2,H2,bs=[],mo={x:-999,y:-999},run=false;
-function mk(b,init){b.r=7+Math.random()*30;b.x=Math.random()*W2;b.y=init?Math.random()*H2:H2+b.r+Math.random()*80;b.v=.3+Math.random()*.6+(34-b.r)/70;b.ph=Math.random()*6.28;b.pop=0}
-function size(){var r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W2=r.width;H2=r.height;if(!W2)return;cv.width=W2*d;cv.height=H2*d;cx.setTransform(d,0,0,d,0,0);var n=Math.min(34,Math.round(W2/34));bs=[];for(var i=0;i<n;i++){var b={};mk(b,true);bs.push(b)}}
-function draw(){
- cx.clearRect(0,0,W2,H2);
- bs.forEach(function(b){
-  if(b.pop>0){b.pop++;cx.beginPath();cx.arc(b.x,b.y,b.r*(1+b.pop/9),0,6.283);cx.strokeStyle="rgba(25,181,216,"+(.7*(1-b.pop/12))+")";cx.lineWidth=2;cx.stroke();
-   for(var k=0;k<6;k++){var a=k*1.047,q=b.r*(.6+b.pop/5);cx.beginPath();cx.arc(b.x+Math.cos(a)*q,b.y+Math.sin(a)*q,2,0,6.283);cx.fillStyle="rgba(25,181,216,"+(1-b.pop/12)+")";cx.fill()}
-   if(b.pop>12)mk(b);return}
-  if(!still){b.y-=b.v;b.ph+=.02;b.x+=Math.sin(b.ph)*.5;if(b.y<-b.r)mk(b);
-   var dx=b.x-mo.x,dy=b.y-mo.y;if(dx*dx+dy*dy<(b.r+6)*(b.r+6))b.pop=1}
-  var g=cx.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,b.r*.1,b.x,b.y,b.r);
-  g.addColorStop(0,"rgba(255,255,255,.75)");g.addColorStop(.7,"rgba(160,230,245,.18)");g.addColorStop(1,"rgba(25,181,216,.32)");
-  cx.beginPath();cx.arc(b.x,b.y,b.r,0,6.283);cx.fillStyle=g;cx.fill();cx.strokeStyle="rgba(25,181,216,.55)";cx.lineWidth=1.2;cx.stroke();
-  cx.beginPath();cx.arc(b.x,b.y,b.r*.68,3.6,4.6);cx.strokeStyle="rgba(255,255,255,.95)";cx.lineWidth=Math.max(1.5,b.r/9);cx.stroke();
- });
-}
-function tick(){if(!run)return;draw();requestAnimationFrame(tick)}
-size();addEventListener("resize",size);
-var hr=cv.parentNode;
-hr.addEventListener("pointermove",function(e){var r=cv.getBoundingClientRect();mo.x=e.clientX-r.left;mo.y=e.clientY-r.top});
-hr.addEventListener("pointerleave",function(){mo.x=mo.y=-999});
-new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&!run){run=true;size();still?draw():tick()}else if(!v)run=false}).observe(cv);
+/* soap bubbles you can pop (CSS animated, so scrolling cannot affect them) */
+var bubs=$("bubs"),hero=bubs.parentNode,bl=[];
+(function(){var n=Math.min(18,Math.max(8,Math.round(innerWidth/28)));
+for(var i=0;i<n;i++){var s=10+Math.random()*38,d=9+Math.random()*10,el=document.createElement("i");
+ el.className="bb";el.style.cssText="--s:"+s.toFixed(0)+"px;--x:"+(Math.random()*96).toFixed(1)+"%;--d:"+d.toFixed(1)+"s;--l:-"+(Math.random()*d).toFixed(1)+"s";
+ el.innerHTML="<b><u></u></b>";
+ el.addEventListener("animationiteration",function(ev){if(ev.target===this)this.querySelector("u").classList.remove("pop")});
+ bubs.appendChild(el);bl.push(el.querySelector("u"))}})();
+function hitAt(x,y,pad){bl.forEach(function(u){if(u.classList.contains("pop"))return;var r=u.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2+pad;if((x-cx)*(x-cx)+(y-cy)*(y-cy)<rad*rad)u.classList.add("pop")})}
+function ptr(e){hitAt(e.clientX,e.clientY,e.pointerType==="mouse"?6:18)}
+hero.addEventListener("pointermove",ptr);hero.addEventListener("pointerdown",ptr);
+function setH(){bubs.style.setProperty("--H",hero.offsetHeight+"px")}
+setH();if(window.ResizeObserver)new ResizeObserver(setH).observe(hero);
+new IntersectionObserver(function(es){hero.classList.toggle("off",!es[0].isIntersecting)}).observe(hero);
 
 /* progress */
 addEventListener("scroll",function(){var h=document.documentElement.scrollHeight-innerHeight;$("pr").style.width=(h>0?scrollY/h*100:0)+"%"},{passive:true});
